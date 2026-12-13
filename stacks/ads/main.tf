@@ -92,7 +92,7 @@ resource "cloudflare_ruleset" "delivery_region" {
       headers = {
         "x-adpls-region" = {
           operation  = "set"
-          expression = "ip.src.subdivision_1_iso_code"
+          expression = "concat(ip.src.country, \"-\", ip.src.region_code)"
         }
       }
     }
