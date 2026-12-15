@@ -278,6 +278,7 @@ R2 の State と Config は別のバケットにしています。どちらも�
 | Browser Integrity Check | HTTP ヘッダーなどを検査 | `settings` |
 | TLS / HTTPS / Security Level | Zone 設定 | `settings` |
 | Configuration / Transform / Cache Rules | プランごとの上限あり | `rulesets` |
+| 公開ニュースのキャッシュ | Cache Rules と URL Rewrite Rules | [`news_cache`](docs/news-cache.md) |
 | Security Analytics / Events | ダッシュボードで確認 | 対象外 |
 | Access / Tunnel | 無料枠あり | 対象の stack で管理 |
 

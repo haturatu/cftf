@@ -13,7 +13,7 @@ import {
   id       = "${var.zone.id}/${each.value.id}"
 }
 import {
-  for_each = { for name, ruleset in var.rulesets : name => ruleset if ruleset.id != null }
+  for_each = { for name, ruleset in local.managed_rulesets : name => ruleset if ruleset.id != null }
   to       = module.zone.cloudflare_ruleset.managed[each.key]
   id       = "zones/${var.zone.id}/${each.value.id}"
 }

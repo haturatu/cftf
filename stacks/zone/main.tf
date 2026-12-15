@@ -4,7 +4,7 @@ module "zone" {
   zone        = var.zone
   dns_records = var.dns_records
   settings    = local.managed_settings
-  rulesets    = var.rulesets
+  rulesets    = local.managed_rulesets
 
   origin_cloud_regions   = var.origin_cloud_regions
   origin_ca_certificates = var.origin_ca_certificates
