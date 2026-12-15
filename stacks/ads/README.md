@@ -13,3 +13,11 @@ terraform apply /secure/adpls/adpls.tfplan
 ```
 
 配信や管理の動的レスポンスはアプリが `Cache-Control: no-store` を返します。既存ゾーンでキャッシュルールを追加する場合はこの指定を維持してください。
+
+## 広告主向けの入口
+
+[adpls](https://github.com/haturatu/adpls) の広告主向けポータルは `advertise.<zone>` を使います。先に `advertiser_create_turnstile` を有効にして専用ウィジェットを作成します。出力したサイトキーとシークレットを hm50 の広告主設定に渡します。シークレットを Git や CI ログに出力しないでください。
+
+OCI と ConoHa の Nginx で公開ポートの仮想ホストと TLS を検証してから、`advertiser_publish_dns` を有効にします。広告主ポータルは管理用 Cloudflare Access と別の認証を使います。
+
+送信元の DNS は、ConoHa の Postfix から送信するドメインの SPF・DKIM・DMARC を確認してから `advertiser_sender_dns` で管理します。DKIM には公開鍵だけを指定します。既存の SPF・DMARC レコードと同名で重複しないよう、既存レコードをインポートしてから変更します。

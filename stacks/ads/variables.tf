@@ -37,3 +37,36 @@ variable "bucket_name" {
   type        = string
   default     = "adserver-media"
 }
+
+variable "advertiser_publish_dns" {
+  description = "Publish the public advertiser hostname after installing its TLS virtual host."
+  type        = bool
+  default     = false
+}
+
+variable "advertiser_create_turnstile" {
+  description = "Create a hostname-scoped Turnstile widget for advertiser authentication."
+  type        = bool
+  default     = false
+}
+
+variable "advertiser_sender_dns" {
+  description = "Optional existing-domain mail policy and public DKIM data for the ConoHa sender. Import existing records before enabling."
+  type = object({
+    spf           = string
+    dkim_selector = string
+    dkim          = string
+    dmarc         = string
+  })
+  default = null
+
+  validation {
+    condition = var.advertiser_sender_dns == null ? true : (
+      startswith(var.advertiser_sender_dns.spf, "v=spf1 ") &&
+      can(regex("^[a-zA-Z0-9-]+$", var.advertiser_sender_dns.dkim_selector)) &&
+      startswith(var.advertiser_sender_dns.dkim, "v=DKIM1;") &&
+      startswith(var.advertiser_sender_dns.dmarc, "v=DMARC1;")
+    )
+    error_message = "Set one complete SPF policy, a public DKIM selector/key, and one complete DMARC policy."
+  }
+}
