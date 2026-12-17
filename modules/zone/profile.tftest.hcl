@@ -30,3 +30,11 @@ run "free_rate_limit_is_composed_in_one_phase" {
     error_message = "The Free per-IP limit must be assembled as one zone entrypoint."
   }
 }
+
+run "reject_non_free_rate_limit_period" {
+  command = plan
+  variables {
+    rate_limit = { requests = 30, period = 60 }
+  }
+  expect_failures = [var.rate_limit]
+}
