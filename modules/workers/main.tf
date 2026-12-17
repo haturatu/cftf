@@ -17,7 +17,6 @@ resource "cloudflare_workers_script" "managed" {
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [content_file]
   }
 }
 
