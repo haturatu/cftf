@@ -2,7 +2,7 @@
 
 IP List と Turnstile は Zone ごとではなく、Cloudflare の Account に属するリソースです。
 
-Zone の数だけ同じリストを作ろうとすると管理がややこしくなりますし、Free プランには件数の上限もあります。なので、この二つは `stacks/security-account` へまとめています。
+Zone の数だけ同じリストを作ろうとすると管理がややこしくなりますし、Free プランには件数の上限もあります。この二つはアカウント単位でまとめて管理します。
 
 `modules/account-security` はその共通定義です。state と backend はここでは管理せず、実際の操作は Private 側から行います。
 
@@ -116,12 +116,12 @@ Enterprise 専用の `bot_fight_mode`、`ephemeral_id`、`offlabel` は、この
 運用手順は Zone と大きく変わりません。
 
 1. Private 側で Account 用の state キーを確認する。
-2. [設定例](../../examples/security-account.tfvars.json.example)を参考に、非公開の R2 Config リビジョンへ値を登録する。
+2. [設定例](../../examples/security-account.tfvars.json.example)を参考に、利用側の非公開設定へ値を登録する。
 3. 既存の IP List や Turnstile がある場合は `import_id` を指定する。IP List の項目を触らないなら `items` は書かない。
-4. `scripts/tf.sh security-account plan` で差分を確認する。
+4. 利用側で plan を実行し差分を確認する。
 5. 意図しない作成・更新・削除がなければ、承認した環境で apply する。
 
-R2 と Private リポジトリの関係は [トップレベル README](../../README.md#plan-と-apply) にまとめています。
+デプロイ手順は利用側の構成を確認してください。
 
 ## テスト
 
@@ -133,5 +133,4 @@ terraform -chdir=modules/account-security test
 これは入力の validation や Terraform 定義を検査するためのものです。実際の API 権限や Turnstile の動作、すでにある Cloudflare リソースとの一致は検証しません。
 
 - [入力例](../../examples/security-account.tfvars.json.example)
-- [import の定義](../../stacks/security-account/imports.tf)
 - [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
