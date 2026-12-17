@@ -74,3 +74,27 @@ output "access_audience" {
   value     = cloudflare_zero_trust_access_application.admin.aud
   sensitive = true
 }
+
+resource "cloudflare_ruleset" "delivery_region" {
+  zone_id     = var.zone_id
+  name        = "Ad delivery region"
+  description = "Set the subdivision header only for the advertising delivery API."
+  kind        = "zone"
+  phase       = "http_request_late_transform"
+
+  rules = [{
+    ref         = "ad_delivery_region"
+    description = "Enrich only ad delivery requests with an ISO subdivision"
+    expression  = format("(http.host eq %s and http.request.uri.path eq \"/v1/ads\")", jsonencode(local.delivery))
+    action      = "rewrite"
+    enabled     = true
+    action_parameters = {
+      headers = {
+        "x-adpls-region" = {
+          operation  = "set"
+          expression = "concat(ip.src.country, \"-\", ip.src.region_code)"
+        }
+      }
+    }
+  }]
+}

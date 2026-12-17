@@ -13,3 +13,5 @@ terraform apply /secure/adpls/adpls.tfplan
 ```
 
 配信や管理の動的レスポンスはアプリが `Cache-Control: no-store` を返します。既存ゾーンでキャッシュルールを追加する場合はこの指定を維持してください。
+
+配信用ホストの `/v1/ads` だけに、Cloudflare が算出する地域コードを付与します。このスタックは対象ゾーンの `http_request_late_transform` を管理します。対象ゾーンでこのフェーズを既に使っている場合は、同じルールセットに統合してください。
