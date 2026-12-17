@@ -19,3 +19,14 @@ run "profile_preserves_stable_setting_keys" {
     error_message = "The shared profile must preserve all existing setting addresses."
   }
 }
+
+run "free_rate_limit_is_composed_in_one_phase" {
+  command = plan
+  variables {
+    rate_limit = { requests = 30 }
+  }
+  assert {
+    condition     = length(cloudflare_ruleset.managed) == 1 && cloudflare_ruleset.managed["global_rate_limit"].phase == "http_ratelimit" && jsondecode(local.managed_rulesets["global_rate_limit"].rules_json)[0].ratelimit.requests_per_period == 30
+    error_message = "The Free per-IP limit must be assembled as one zone entrypoint."
+  }
+}

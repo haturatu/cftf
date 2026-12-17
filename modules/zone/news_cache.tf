@@ -101,10 +101,10 @@ locals {
       rules_json  = "[]"
     }
   }
-  ruleset_key_by_phase = { for key, ruleset in var.rulesets : ruleset.phase => key }
+  ruleset_key_by_phase = { for key, ruleset in local.base_rulesets : ruleset.phase => key }
   news_ruleset_keys    = { for phase in keys(local.news_phase_rules) : phase => lookup(local.ruleset_key_by_phase, phase, phase) }
-  news_base_rulesets   = { for phase, key in local.news_ruleset_keys : phase => lookup(var.rulesets, key, local.news_phase_defaults[phase]) }
-  managed_rulesets = merge(var.rulesets, {
+  news_base_rulesets   = { for phase, key in local.news_ruleset_keys : phase => lookup(local.base_rulesets, key, local.news_phase_defaults[phase]) }
+  managed_rulesets = merge(local.base_rulesets, {
     for phase, rules in local.news_phase_rules : local.news_ruleset_keys[phase] => merge(local.news_base_rulesets[phase], {
       rules_json = jsonencode(concat(
         [for rule in jsondecode(local.news_base_rulesets[phase].rules_json) : rule if !contains([for extra in rules : extra.ref], try(rule.ref, ""))],

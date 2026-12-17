@@ -8,7 +8,7 @@ Cloudflare のリソースとデプロイ手順を再利用する Terraform モ�
 - `bootstrap/backend`: state 用 R2 バケットの作成と復旧。
 - `.github/workflows/deploy.yml`: 明示的な plan と手動 apply を伴う再利用可能なデプロイ。
 
-モジュールとワークフローを利用するときは、検証済みのコミット SHA に固定してください。Zone の `free-standard` プロファイルは既存の設定キーを `profile_key_prefix` で維持します。
+モジュールとワークフローを利用するときは、検証済みのコミット SHA に固定してください。Zone の `free-standard` プロファイルは既存の設定キーを `profile_key_prefix` で維持します。`rate_limit` と `news_cache` は既存の同一 Phase のルールと合わせて Zone 内で管理します。
 
 ## テスト
 
