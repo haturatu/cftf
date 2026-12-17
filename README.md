@@ -6,7 +6,7 @@ Cloudflare のリソースとデプロイ手順を再利用する Terraform モ�
 - `modules/workers`, `modules/r2`, `modules/f2b`, `modules/ads`: 各サービスのリソース。
 - `modules/account-security`: IP List と Turnstile。
 - `bootstrap/backend`: state 用 R2 バケットの作成と復旧。
-- `.github/workflows/deploy.yml`: 明示的な対象選択と承認を伴う再利用可能なデプロイ。
+- `.github/workflows/deploy.yml`: 明示的な plan と手動 apply を伴う再利用可能なデプロイ。
 
 モジュールとワークフローを利用するときは、検証済みのコミット SHA に固定してください。Zone の `free-standard` プロファイルは既存の設定キーを `profile_key_prefix` で維持します。
 

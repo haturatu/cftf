@@ -61,6 +61,8 @@ def main():
                 (directory / 'review.txt').write_bytes(detail.stdout)
             metadata_file.write_text(json.dumps(metadata, sort_keys=True) + '\n')
             log('INFO', 'Saved plan ready for review.' if result else 'No changes.')
+            if result:
+                log('INFO', 'Plan SHA-256: ' + metadata['plan_sha256'])
         else:
             metadata = json.loads(metadata_file.read_text())
             if metadata.get('commit') != commit or metadata.get('target') != args.target:
