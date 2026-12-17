@@ -24,8 +24,10 @@ jobs:
       - name: Test public modules without infrastructure credentials
         run: |
           set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+          python3 -m unittest discover -s tests -v
           terraform fmt -check -recursive
-          for root in modules/zone modules/account-security; do
+          for root in modules/zone modules/account-security modules/workers modules/r2 modules/f2b modules/ads bootstrap/backend; do
             terraform -chdir="$root" init -backend=false -input=false
             terraform -chdir="$root" test
           done

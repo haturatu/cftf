@@ -1,20 +1,27 @@
 # Cloudflare Terraform モジュール
 
-Cloudflare の Zone とアカウントの設定を管理する Terraform モジュールです。実際の設定値、state とデプロイ手順は非公開リポジトリで管理します。
+Cloudflare のリソースとデプロイ手順を再利用する Terraform モジュール集です。本番の構成、state キー、認証情報は非公開の運用リポジトリで管理します。
 
-- [Zone モジュール](modules/zone/README.md): DNS、WAF、Zone 設定など。
-- [アカウントセキュリティモジュール](modules/account-security/README.md): IP List と Turnstile。
+- `modules/zone`: DNS、Zone 設定、WAF、キャッシュなど。
+- `modules/workers`, `modules/r2`, `modules/f2b`, `modules/ads`: 各サービスのリソース。
+- `modules/account-security`: IP List と Turnstile。
+- `bootstrap/backend`: state 用 R2 バケットの作成と復旧。
+- `.github/workflows/deploy.yml`: 明示的な対象選択と承認を伴う再利用可能なデプロイ。
+
+モジュールとワークフローを利用するときは、検証済みのコミット SHA に固定してください。Zone の `free-standard` プロファイルは既存の設定キーを `profile_key_prefix` で維持します。
 
 ## テスト
 
 Terraform 1.15.9 を使い、本番の認証情報を設定せずに実行します。
 
 ```sh
+python3 -m pip install -r requirements.txt
+python3 -m unittest discover -s tests -v
 terraform fmt -check -recursive
-terraform -chdir=modules/zone init -backend=false
-terraform -chdir=modules/zone test
-terraform -chdir=modules/account-security init -backend=false
-terraform -chdir=modules/account-security test
+for root in modules/zone modules/account-security modules/workers modules/r2 modules/f2b modules/ads bootstrap/backend; do
+  terraform -chdir="$root" init -backend=false -input=false
+  terraform -chdir="$root" test
+done
 ```
 
-公開リポジトリへの変更は本番デプロイを起動しません。モジュールを本番に反映するときは、非公開リポジトリの定義を更新して plan を確認してください。
+公開リポジトリへの変更は本番デプロイを起動しません。
