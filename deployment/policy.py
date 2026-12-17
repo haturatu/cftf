@@ -108,7 +108,7 @@ def validate_source(source, config, lock_digest):
                     location = module.get('source', '')
                     if not isinstance(location, str):
                         raise Rejected('Terraform module source is invalid.')
-                    expected = r'git::https://github\.com/haturatu/cftf\.git//modules/([a-z-]+)\?ref=' + sha
+                    expected = r'git::https://github\.com/haturatu/cftf\.git//modules/([a-z0-9-]+)\?ref=' + sha
                     match = re.fullmatch(expected, location)
                     if match:
                         inspect(module_source / 'modules' / match.group(1))
