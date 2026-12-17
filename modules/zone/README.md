@@ -4,7 +4,7 @@
 
 Zone ごとに同じリソース定義を書くのは面倒なので、Terraform のコードは一つにして、実際の ID やルールだけ切り替える形にしています。
 
-ただし、このモジュール自体は state を管理しません。実行するのは `stacks/zone` です。既存の Zone を import する仕組みや、ターゲットごとの state の分離もそちらに置いています。
+ただし、このモジュール自体は state を管理しません。実行する側で既存リソースの import と state の分離を設定します。
 
 ## 何を設定できるのか
 
@@ -28,7 +28,7 @@ Zone ごとに同じリソース定義を書くのは面倒なので、Terraform
 
 詳しい型や許容値は [variables.tf](variables.tf) にあります。`rulesets` などのマップキーは `custom` といったローカルの名前にして、実際のドメインや ID を含めないようにしています。
 
-なお、`web_baseline` はこのモジュールの変数ではなく、`stacks/zone` 側の変数です。`stacks/zone/locals.tf` で TLS などの設定に変換してから、このモジュールへ渡します。
+`web_baseline` はこのモジュールの変数ではありません。利用側で設定に変換してから渡します。
 
 ## 既存 Zone を取り込む
 
@@ -38,13 +38,13 @@ Zone ごとに同じリソース定義を書くのは面倒なので、Terraform
 
 1. Private 側で対象の匿名ターゲットと state キーを確認する。
 2. [入力例](../../examples/zone.tfvars.json.example)を参考に、既存 Zone、DNS、Ruleset の ID を非公開の tfvars に設定する。
-3. `stacks/zone/imports.tf` で既存リソースを取り込む。
+3. 利用側の import 定義で既存リソースを取り込む。
 4. まず plan を確認し、元の設定を勝手に変更しようとしていないことを確認する。
 5. 問題なければ Private 側で apply する。
 
 `terraform init -reconfigure` を state 移行と勘違いしないようにしてください。backend を初期化し直すだけです。間違った state キーを参照すると、存在するリソースが新規作成扱いになることがあります。
 
-実行コマンドは [トップレベル README](../../README.md#plan-と-apply) にまとめています。
+実行手順は利用側の構成を確認してください。
 
 ## DNS と Zone 設定
 
@@ -73,7 +73,7 @@ Origin CA 証明書を管理する場合は、秘密鍵を Origin 側で生成�
 
 Cloud Region Hint は Cloudflare が Origin IP からクラウド事業者とリージョンを判定するための設定です。Oracle Cloud の場合は `vendor = "oci"` とリージョン識別子を指定します。
 
-このコードは HCL の書き方を示したものです。R2 に保存する設定は `tfvars.json` の形式にします。
+このコードは HCL の書き方を示したものです。JSON 形式の変数ファイルでも設定できます。
 
 ### URL Normalization と DNSSEC
 
@@ -102,7 +102,7 @@ DNSSEC は `status = "active"` で有効にできますが、Cloudflare 側だ�
 
 Cloudflare 側に既存のルールがあっても上限に含まれます。Terraform 側に 1 件しか書いていないから安全、というわけではありません。
 
-実際の HCL の例は [README の WAF 設定](../../README.md#waf-custom-rules) を参照してください。
+入力の型は [variables.tf](variables.tf) を参照してください。
 
 ### Free Managed Ruleset を消さない
 
@@ -116,11 +116,11 @@ Cloudflare 側に既存のルールがあっても上限に含まれます。Ter
 
 ### 同じ Phase を二つの state で管理しない
 
-例えば `stacks/f2b` は API 向けの `http_request_firewall_custom` を所有しています。そこへ `stacks/zone` でも同じ Phase を作ると、どちらが正しい設定なのか分からなくなります。
+同じ Zone の Phase を複数の state で管理すると、設定が競合します。
 
 `existing_zone_ruleset_phases` は Cloudflare の既存 Phase を確認して重複作成を拒否するためのものですが、**別 state の所有権までは検出できません**。
 
-管理先を移す場合は両方の自動 apply を止め、旧 state から実リソースを削除せずに外して、新 state で import します。手順は [README の所有権移行](../../README.md#同じ-ruleset-を二つの-state-で管理しない)を参照してください。
+管理先を移す場合は両方の自動 apply を止め、旧 state から実リソースを削除せずに外して、新 state で import します。移行前後の plan を確認してください。
 
 ## Bot 対策と TLS
 
@@ -151,4 +151,3 @@ terraform -chdir=modules/zone test
 
 - [トップレベル README](../../README.md)
 - [Zone の入力例](../../examples/zone.tfvars.json.example)
-- [import の定義](../../stacks/zone/imports.tf)

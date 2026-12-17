@@ -65,6 +65,7 @@ variable "dns_records" {
       weight         = optional(number)
     }))
   }))
+  default  = {}
   nullable = false
   validation {
     condition     = alltrue([for record in values(var.dns_records) : can(regex("^[0-9a-fA-F]{32}$", record.id))])
@@ -90,6 +91,7 @@ variable "rulesets" {
     phase       = string
     rules_json  = string
   }))
+  default  = {}
   nullable = false
   validation {
     condition = alltrue([
@@ -363,6 +365,7 @@ variable "settings" {
     setting_id = string
     value_json = string
   }))
+  default  = {}
   nullable = false
   validation {
     condition     = alltrue([for setting in values(var.settings) : try(length(trimspace(setting.setting_id)) > 0 && jsondecode(setting.value_json) != null, false)])
