@@ -181,7 +181,11 @@ locals {
     for index, setting in local.free_standard_settings :
     format("%s_%03d", var.profile_key_prefix, index + 1) => setting
   }
-  base_settings = merge(local.profile_settings, var.settings)
+  native_settings = { for key, setting in var.native_settings : key => {
+    setting_id = setting.setting_id
+    value_json = jsonencode(setting.value)
+  } }
+  base_settings = merge(local.profile_settings, var.settings, local.native_settings)
 }
 
 variable "profile" {
@@ -198,4 +202,17 @@ variable "profile_key_prefix" {
   description = "Stable existing resource key prefix for shared profile settings."
   type        = string
   default     = "profile_setting"
+}
+
+variable "native_settings" {
+  description = "Additional Zone settings expressed as native Terraform values."
+  type        = any
+  default     = {}
+  validation {
+    condition = try(alltrue([for key, setting in var.native_settings :
+      length(trimspace(key)) > 0 && length(trimspace(setting.setting_id)) > 0 && setting.value != null &&
+      !contains(keys(var.settings), key)
+    ]), false)
+    error_message = "Each native setting needs a unique key, setting_id and non-null value."
+  }
 }

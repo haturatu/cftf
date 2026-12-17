@@ -38,3 +38,16 @@ run "reject_non_free_rate_limit_period" {
   }
   expect_failures = [var.rate_limit]
 }
+
+run "compose_managed_waf_and_sdk_cache" {
+  command = plan
+  variables {
+    free_managed_waf = { id = "22222222222222222222222222222222" }
+    sdk_cache        = { ruleset_id = "33333333333333333333333333333333", hostname = "serve.example.invalid", ref = "sdk_cache" }
+    native_settings  = { ssl = { setting_id = "ssl", value = "strict" } }
+  }
+  assert {
+    condition     = length(cloudflare_ruleset.managed_entrypoint) == 1 && length(cloudflare_ruleset.managed) == 1 && cloudflare_zone_setting.managed["ssl"].value == "strict" && output.import_inputs.managed_entrypoints["free_waf"].id == "22222222222222222222222222222222"
+    error_message = "Native settings, Free WAF and SDK cache must compose and expose existing import IDs."
+  }
+}

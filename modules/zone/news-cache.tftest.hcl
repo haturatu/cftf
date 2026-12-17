@@ -55,3 +55,16 @@ run "keep_other_hosts_and_use_origin_cache_control" {
     error_message = "News caching needs a single rewrite rule for known tracking parameters."
   }
 }
+
+run "sdk_cache_is_combined_with_news_cache" {
+  command = plan
+  variables {
+    rulesets   = {}
+    sdk_cache  = { ruleset_id = "22222222222222222222222222222222", hostname = "serve.example.invalid", ref = "sdk_cache" }
+    news_cache = { hostname = "news.example.invalid", locales = ["en"] }
+  }
+  assert {
+    condition     = length(jsondecode(local.managed_rulesets["http_request_cache_settings"].rules_json)) == 3 && jsondecode(local.managed_rulesets["http_request_cache_settings"].rules_json)[0].ref == "sdk_cache"
+    error_message = "The SDK and news cache rules must share one existing phase entrypoint."
+  }
+}

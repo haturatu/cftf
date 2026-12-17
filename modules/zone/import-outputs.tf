@@ -10,7 +10,7 @@ output "import_inputs" {
     dns_records                = var.dns_records
     settings                   = local.managed_settings
     rulesets                   = local.managed_rulesets
-    managed_entrypoints        = var.managed_entrypoints
+    managed_entrypoints        = local.effective_managed_entrypoints
     bot_management             = var.bot_management
     url_normalization          = local.managed_url_normalization
     dnssec                     = local.managed_dnssec

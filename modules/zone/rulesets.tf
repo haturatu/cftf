@@ -19,7 +19,7 @@ resource "cloudflare_ruleset" "managed" {
 # manage the zone phase entrypoint (kind = "zone") with execute rules that
 # reference the managed ruleset id. The id here is the entrypoint ruleset id.
 resource "cloudflare_ruleset" "managed_entrypoint" {
-  for_each    = var.managed_entrypoints
+  for_each    = local.effective_managed_entrypoints
   zone_id     = cloudflare_zone.managed.id
   name        = each.value.name
   description = each.value.description

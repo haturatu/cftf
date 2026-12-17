@@ -50,5 +50,5 @@ locals {
       }])
     }
   }
-  base_rulesets = merge(var.rulesets, local.rate_limit_rulesets)
+  base_rulesets = merge(var.rulesets, local.rate_limit_rulesets, local.sdk_cache_rulesets)
 }
